@@ -1,14 +1,25 @@
-# Use OpenJDK 17 runtime base image
-FROM eclipse-temurin:17-jdk-alpine
+# =========================
+# Build Stage
+# =========================
+FROM maven:3.9.6-eclipse-temurin-17 AS build
 
-# Argument for the jar file path (adjust if your jar name is different)
-ARG JAR_FILE=target/environmental_portal_backend-0.0.1-SNAPSHOT.jar
+WORKDIR /app
 
-# Copy the jar file to the container filesystem
-COPY ${JAR_FILE} app.jar
+COPY pom.xml .
 
-# Expose port 8080 (default Spring Boot port)
+COPY src ./src
+
+RUN mvn clean package -DskipTests
+
+# =========================
+# Run Stage
+# =========================
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+
+COPY --from=build /app/target/*.jar app.jar
+
 EXPOSE 8080
 
-# Define the command to run your jar file
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+ENTRYPOINT ["java","-jar","app.jar"]
