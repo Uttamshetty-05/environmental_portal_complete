@@ -10,105 +10,129 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/users")  // Base path for user CRUD APIs
+@RequestMapping("/api/users")
 @Validated
 public class UserController {
 
     @Autowired
     private UserRepository userRepository;
 
-    // Get all users
-    @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return ResponseEntity.ok(users);
+    // ==========================
+    // ADMIN - Get All Users
+    // ==========================
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<User>> getAllUsersForAdmin() {
+        return ResponseEntity.ok(userRepository.findAll());
     }
 
-    // Get user by ID
+    // ==========================
+    // ADMIN - Delete User
+    // ==========================
+    @DeleteMapping("/admin/delete/{id}")
+public ResponseEntity<String> deleteUserByAdmin(@PathVariable Long id) {
+
+    System.out.println("========== DELETE API CALLED ==========");
+    System.out.println("Deleting user: " + id);
+
+    userRepository.deleteById(id);
+
+    return ResponseEntity.ok("Deleted");
+}
+
+    // ==========================
+    // Get User By ID
+    // ==========================
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
+
         return userRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    // Create new user
+    // ==========================
+    // Create User
+    // ==========================
     @PostMapping
     public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
+
         User savedUser = userRepository.save(user);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
     }
 
-    // Update existing user
+    // ==========================
+    // Update User
+    // ==========================
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody User updatedUser) {
+    public ResponseEntity<User> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody User updatedUser) {
+
         return userRepository.findById(id).map(user -> {
-            user.setEmail(updatedUser.getEmail());
+
             user.setUsername(updatedUser.getUsername());
+            user.setEmail(updatedUser.getEmail());
+
             User savedUser = userRepository.save(user);
+
             return ResponseEntity.ok(savedUser);
+
         }).orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    // Delete user by ID
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        if (userRepository.existsById(id)) {
-            userRepository.deleteById(id);
-            return ResponseEntity.ok("User deleted with id " + id);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found with id " + id);
-        }
-    }
-
-    // Authenticated user's profile info endpoint
-    @GetMapping("/api/user/profile")
+    // ==========================
+    // User Profile
+    // ==========================
+    @GetMapping("/profile")
     public ResponseEntity<?> getUserProfile(Authentication authentication) {
-        String username = authentication.getName();
 
-        Optional<User> optionalUser = userRepository.findByEmail(username);
+        String email = authentication.getName();
+
+        Optional<User> optionalUser = userRepository.findByEmail(email);
+
         if (optionalUser.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
 
         User user = optionalUser.get();
+
         Map<String, Object> profile = new HashMap<>();
         profile.put("id", user.getId());
-        profile.put("email", user.getEmail());
         profile.put("username", user.getUsername());
+        profile.put("email", user.getEmail());
+        profile.put("role", user.getRole());
 
         return ResponseEntity.ok(profile);
     }
 
-    // Update authenticated user's profile
+    // ==========================
+    // Update Profile
+    // ==========================
     @PutMapping("/profile")
-    public ResponseEntity<?> updateUserProfile(
+    public ResponseEntity<?> updateProfile(
             Authentication authentication,
-            @Valid @RequestBody User updatedUserData) {
+            @Valid @RequestBody User updatedUser) {
 
-        String currentUsername = authentication.getName();
-        Optional<User> optionalUser = userRepository.findByEmail(currentUsername);
+        String email = authentication.getName();
+
+        Optional<User> optionalUser = userRepository.findByEmail(email);
+
         if (optionalUser.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
 
         User user = optionalUser.get();
-        user.setUsername(updatedUserData.getUsername());
-        user.setEmail(updatedUserData.getEmail());
+
+        user.setUsername(updatedUser.getUsername());
+        user.setEmail(updatedUser.getEmail());
+
         userRepository.save(user);
 
-        return ResponseEntity.ok("User profile updated successfully");
+        return ResponseEntity.ok("Profile Updated Successfully");
     }
 }

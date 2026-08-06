@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Environmental Portal - Admin Dashboard</title>
+
+<link rel="stylesheet" href="admin-dashboard.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <h2>🌍 Environmental Portal</h2>
+
+    </div>
+
+    <ul>
+
+        <li>
+            <a href="admin-dashboard.html" class="active">
+                🏠 Dashboard
+            </a>
+        </li>
+
+        <li>
+            <a href="#">
+                📋 Reports
+            </a>
+        </li>
+
+        <li>
+            <a href="users.html">
+                👥 Users
+            </a>
+        </li>
+
+        <li>
+            <a href="#">
+                📊 Analytics
+            </a>
+        </li>
+
+        <li>
+            <a href="#">
+                ⚙ Settings
+            </a>
+        </li>
+
+        <li>
+            <a href="#" onclick="logout()">
+                🚪 Logout
+            </a>
+        </li>
+
+    </ul>
+
+</div>
+
+<div class="main">
+
+<header>
+
+<div>
+
+<h1>Admin Dashboard</h1>
+
+<p>Manage Pollution Reports Efficiently</p>
+
+</div>
+
+<div class="admin-info">
+
+    <button id="themeBtn" onclick="toggleTheme()">
+    
+    🌙 Dark Mode
+    
+    </button>
+    
+    <span>👤 Administrator</span>
+    
+    </div>
+
+</header>
+
+<!-- Dashboard Cards -->
+
+<div class="cards">
+
+<div class="card total">
+
+<h3>Total Reports</h3>
+
+<h1 id="totalReports">0</h1>
+
+</div>
+
+<div class="card pending">
+
+<h3>Pending</h3>
+
+<h1 id="pendingReports">0</h1>
+
+</div>
+
+<div class="card approved">
+
+<h3>Approved</h3>
+
+<h1 id="approvedReports">0</h1>
+
+</div>
+
+<div class="card rejected">
+
+<h3>Rejected</h3>
+
+<h1 id="rejectedReports">0</h1>
+
+</div>
+
+<div class="card resolved">
+
+<h3>Resolved</h3>
+
+<h1 id="resolvedReports">0</h1>
+
+</div>
+
+</div>
+
+<!-- Search Toolbar -->
+
+<div class="toolbar">
+
+<input
+
+type="text"
+
+id="searchInput"
+
+placeholder="🔍 Search by Location..."
+
+onkeyup="searchReports()"
+
+>
+
+<select
+
+id="statusFilter"
+
+onchange="filterReports()"
+
+>
+
+<option value="ALL">
+
+All Status
+
+</option>
+
+<option value="Pending">
+
+Pending
+
+</option>
+
+<option value="Approved">
+
+Approved
+
+</option>
+
+<option value="Rejected">
+
+Rejected
+
+</option>
+
+<option value="Resolved">
+
+Resolved
+
+</option>
+
+</select>
+
+</div>
+
+<!-- Reports Table -->
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Image</th>
+
+<th>Location</th>
+<th>Map</th>
+
+<th>Pollution</th>
+
+<th>Description</th>
+
+<th>Reporter</th>
+
+<th>Submitted</th>
+
+<th>Status</th>
+
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="reportTableBody">
+</tbody>
+
+</table>
+
+</div>
+
+<!-- Pagination -->
+
+<div class="pagination">
+
+<button id="prevBtn" onclick="previousPage()">
+
+⬅ Previous
+
+</button>
+
+<span id="pageInfo">
+
+Page 1
+
+</span>
+
+<button id="nextBtn" onclick="nextPage()">
+
+Next ➡
+
+</button>
+
+</div>
+
+<!-- Image Preview Modal -->
+
+<div id="imageModal" class="modal">
+
+<div class="modal-content">
+
+<span class="close" onclick="closeImage()">&times;</span>
+
+<img id="modalImage">
+
+</div>
+
+</div>
+
+<!-- Footer -->
+
+<footer>
+
+<p>
+
+© 2026 Environmental Portal | Admin Panel
+
+</p>
+
+</footer>
+
+</div>
+
+<script src="admin-dashboard.js"></script>
+
+<script>
+
+function openImage(image){
+
+document.getElementById("imageModal").style.display="flex";
+
+document.getElementById("modalImage").src=image;
+
+}
+
+function closeImage(){
+
+document.getElementById("imageModal").style.display="none";
+
+}
+
+window.onclick=function(event){
+
+const modal=document.getElementById("imageModal");
+
+if(event.target==modal){
+
+modal.style.display="none";
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -18,7 +18,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
@@ -31,6 +30,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
+
+        System.out.println("=================================");
+        System.out.println("REQUEST = " + request.getMethod() + " " + request.getRequestURI());
 
         String authHeader = request.getHeader("Authorization");
 
@@ -51,11 +53,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String email = claims.getSubject();
                 String role = claims.get("role", String.class);
 
-                if (email != null && role != null &&
-                        SecurityContextHolder.getContext().getAuthentication() == null) {
+                System.out.println("JWT EMAIL = " + email);
+                System.out.println("JWT ROLE  = " + role);
 
-                   SimpleGrantedAuthority authority =
-    new SimpleGrantedAuthority(role);
+                if (email != null
+                        && role != null
+                        && SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                    SimpleGrantedAuthority authority =
+                            new SimpleGrantedAuthority(role);
 
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
@@ -65,11 +71,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             );
 
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+
+                    System.out.println("Authentication Set Successfully");
                 }
 
             } catch (Exception e) {
-                // Invalid token → ignore
+                e.printStackTrace();
             }
+        } else {
+            System.out.println("Authorization Header Missing");
         }
 
         filterChain.doFilter(request, response);

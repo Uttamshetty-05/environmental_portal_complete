@@ -1,11 +1,8 @@
 package com.uttam.environmental_portal.environmental_portal_backend;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import java.util.List;
+
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "users")
@@ -22,10 +19,19 @@ public class User {
 
     private String password;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String role = "ROLE_USER"; // default role
+    private Role role = Role.ROLE_USER;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Report> reports;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<EnvironmentalData> environmentalData;
 
     public User() {}
+
+    // getters and setters
 
     // ================= GETTERS & SETTERS =================
 
@@ -37,20 +43,20 @@ public class User {
         this.id = id;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     public String getUsername() {
         return username;
     }
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getPassword() {
@@ -61,11 +67,11 @@ public class User {
         this.password = password;
     }
 
-    public String getRole() {   // 🔥 THIS WAS MISSING
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {   // 🔥 THIS WAS MISSING
+    public void setRole(Role role) {
         this.role = role;
     }
 }

@@ -1,123 +1,333 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Environmental Portal</title>
-    <meta charset="UTF-8">
 
-    <style>
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #d4fc79, #96e6a1);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        /* NAVBAR */
-        .navbar {
-            background: #1b5e20;
-            padding: 15px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: white;
-        }
+<title>User Dashboard | Environmental Portal</title>
 
-        .nav-left a {
-            color: white;
-            text-decoration: none;
-            margin-right: 25px;
-            font-size: 15px;
-            font-weight: 500;
-        }
+<style>
 
-        .nav-left a:hover {
-            color: #c8e6c9;
-        }
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
 
-        .nav-right {
-            font-size: 14px;
-        }
+body{
+background:#f4f6f9;
+}
 
-        .logout-btn {
-            background: #c8e6c9;
-            color: #1b5e20;
-            padding: 6px 12px;
-            border-radius: 20px;
-            margin-left: 10px;
-            cursor: pointer;
-            font-weight: bold;
-        }
+/* Navbar */
 
-        /* CENTER CONTENT */
-        .container {
-            height: 85vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+.navbar{
 
-        .card {
-            background: white;
-            padding: 40px;
-            border-radius: 15px;
-            width: 500px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
+background:#2e7d32;
 
-        .card h2 {
-            color: #1b5e20;
-        }
+padding:15px 30px;
 
-        ul {
-            text-align: left;
-            margin-top: 20px;
-        }
-    </style>
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+color:white;
+
+}
+
+.navbar h2{
+
+font-size:24px;
+
+}
+
+.navbar ul{
+
+display:flex;
+
+list-style:none;
+
+gap:25px;
+
+}
+
+.navbar ul li a{
+
+text-decoration:none;
+
+color:white;
+
+font-weight:bold;
+
+}
+
+.navbar ul li a:hover{
+
+text-decoration:underline;
+
+}
+
+.logout{
+
+background:red;
+
+padding:8px 15px;
+
+border:none;
+
+color:white;
+
+border-radius:5px;
+
+cursor:pointer;
+
+}
+
+/* Hero */
+
+.hero{
+
+padding:40px;
+
+text-align:center;
+
+background:white;
+
+margin:30px;
+
+border-radius:10px;
+
+box-shadow:0 0 10px rgba(0,0,0,.2);
+
+}
+
+.hero h1{
+
+color:#2e7d32;
+
+margin-bottom:15px;
+
+}
+
+/* Cards */
+
+.cards{
+
+display:grid;
+
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+
+gap:20px;
+
+padding:30px;
+
+}
+
+.card{
+
+background:white;
+
+padding:30px;
+
+border-radius:10px;
+
+box-shadow:0 0 10px rgba(0,0,0,.2);
+
+text-align:center;
+
+}
+
+.card h2{
+
+margin-bottom:15px;
+
+color:#2e7d32;
+
+}
+
+.card button{
+
+margin-top:15px;
+
+background:#2e7d32;
+
+color:white;
+
+padding:10px 20px;
+
+border:none;
+
+border-radius:5px;
+
+cursor:pointer;
+
+}
+
+.card button:hover{
+
+background:#1b5e20;
+
+}
+
+.footer{
+
+text-align:center;
+
+padding:20px;
+
+color:gray;
+
+}
+
+</style>
+
 </head>
 
 <body>
 
 <div class="navbar">
-    <div class="nav-left">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="env-data.html">File Information</a>
-        <a href="reports.html">Reports</a>
-        <a href="policies.html">Policies</a>
-    </div>
 
-    <div class="nav-right">
-        Welcome, <span id="username"></span>
-        <span class="logout-btn" onclick="logout()">Logout</span>
-    </div>
+<h2>🌍 Environmental Portal</h2>
+
+<ul>
+
+<li><a href="dashboard.html">Home</a></li>
+
+<li><a href="reports.html">Submit Report</a></li>
+
+<li><a href="my-reports.html">My Reports</a></li>
+
+<li><a href="env-data.html">Environmental Data</a></li>
+
+<li><a href="policies.html">Policies</a></li>
+
+</ul>
+
+<div>
+
+Welcome,
+
+<b id="username"></b>
+
+<button class="logout" onclick="logout()">
+
+Logout
+
+</button>
+
 </div>
 
-<div class="container">
-    <div class="card">
-        <h2>🌍 Welcome to Environmental Portal</h2>
-        <p>Manage environmental activities efficiently.</p>
-        <ul>
-            <li>🌿 Upload environmental data</li>
-            <li>📊 Generate colorful reports</li>
-            <li>📜 View environmental policies</li>
-            <li>🛡 Admin manage users</li>
-        </ul>
-    </div>
+</div>
+
+<div class="hero">
+
+<h1>Welcome to Environmental Portal</h1>
+
+<p>
+
+Help keep our environment clean by reporting pollution and environmental issues.
+
+</p>
+
+</div>
+
+<div class="cards">
+
+<div class="card">
+
+<h2>📤 Submit Report</h2>
+
+<p>
+
+Report garbage, air pollution, water pollution or any environmental issue.
+
+</p>
+
+<button onclick="window.location.href='reports.html'">
+
+Submit
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>📋 My Reports</h2>
+
+<p>
+
+View the reports submitted by you and track their status.
+
+</p>
+
+<button onclick="window.location.href='my-reports.html'">
+
+View
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>🌱 Environmental Data</h2>
+
+<p>
+
+View environmental statistics and pollution information.
+
+</p>
+
+<button onclick="window.location.href='env-data.html'">
+
+Open
+
+</button>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+© 2026 Environmental Portal
+
 </div>
 
 <script>
-const token = localStorage.getItem("token");
-const email = localStorage.getItem("email");
 
-if (!token) {
-    window.location.href = "login.html";
+const token=localStorage.getItem("token");
+const email=localStorage.getItem("email");
+const role=localStorage.getItem("role");
+
+if(!token){
+
+window.location.href="login.html";
+
 }
 
-document.getElementById("username").innerText = email.split("@")[0];
+if(role==="ROLE_ADMIN"){
 
-function logout() {
-    localStorage.clear();
-    window.location.href = "login.html";
+window.location.href="admin-dashboard.html";
+
 }
+
+document.getElementById("username").innerHTML=email
+?email.split("@")[0]
+:"User";
+
+function logout(){
+
+localStorage.clear();
+
+window.location.href="login.html";
+
+}
+
 </script>
 
 </body>

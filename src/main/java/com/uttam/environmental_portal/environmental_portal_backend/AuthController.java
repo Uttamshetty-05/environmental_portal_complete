@@ -26,24 +26,24 @@ public class AuthController {
     @Autowired
     private UserRepository userRepository;
 
-@PostMapping("/register")
-public ResponseEntity<?> register(@RequestBody User user) {
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody User user) {
 
-    if (userRepository.findByEmail(user.getEmail()).isPresent()) {
-        return ResponseEntity.badRequest().body("Email already exists");
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body("Email already exists");
+        }
+
+        // Encrypt password
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        // Every registered user is a normal user
+        user.setRole(Role.ROLE_USER);
+
+        userRepository.save(user);
+
+        return ResponseEntity.ok("User registered successfully");
     }
-
-    user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-    // Always force normal users to USER role
-    user.setRole("ROLE_USER");
-
-    userRepository.save(user);
-
-    return ResponseEntity.ok("User registered successfully");
-}
-
-   @PostMapping("/login")
+@PostMapping("/login")
 public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
 
     String email = request.get("email");
@@ -54,11 +54,18 @@ public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
     if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
         return ResponseEntity.status(401).body("Invalid credentials");
     }
+    System.out.println("LOGIN ROLE = " + user.getRole());
 
-    String token = jwtUtil.generateToken(user.getEmail(), user.getRole());
+    String token = jwtUtil.generateToken(
+            user.getEmail(),
+            user.getRole().name()
+    );
 
     Map<String, String> response = new HashMap<>();
+
     response.put("token", token);
+    response.put("role", user.getRole().name());
+    response.put("email", user.getEmail());
 
     return ResponseEntity.ok(response);
 }
