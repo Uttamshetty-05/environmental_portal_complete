@@ -121,143 +121,158 @@ body {
   </div>
 
 </div>
-
 <script>
 
-const token = localStorage.getItem("token");
-
-if (!token) {
-  alert("Please login first");
-  window.location.href = "login.html";
-}
-
-// Form Submit
-document.getElementById("dataForm").addEventListener("submit", function(e) {
-  e.preventDefault();
-  submitData();
-});
-
-loadData();
-
-function submitData() {
-
-  const rawTimestamp = document.getElementById('measurementDate').value;
-
-  const data = {
-    timestamp: rawTimestamp ? new Date(rawTimestamp).toISOString() : null,
-    location: document.getElementById('locationInput').value,
-    dataType: document.getElementById('dataTypeInput').value,
-    parameter: document.getElementById('parameterInput').value,
-    value: parseFloat(document.getElementById('valueInput').value),
-    unit: document.getElementById('unitInput').value,
-    description: document.getElementById('descriptionInput').value
-  };
-
-  fetch('http://localhost:8080/api/env-data/submit', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + token
-    },
-    body: JSON.stringify(data)
-  })
-  .then(res => {
-    if (res.status === 401) {
-      alert("Session expired. Please login again.");
-      localStorage.removeItem("token");
+  const token = localStorage.getItem("token");
+  
+  if (!token) {
+      alert("Please login first");
       window.location.href = "login.html";
-      return;
-    }
-    return res.text();
-  })
-  .then(() => {
-    alert("Data submitted successfully");
-    document.getElementById("dataForm").reset();
-    loadData();
-  })
-  .catch(() => alert("Error submitting data"));
-}
-
-function loadData() {
-
-  fetch('http://localhost:8080/api/env-data/my-data', {
-    headers: {
-      'Authorization': 'Bearer ' + token
-    }
-  })
-  .then(res => {
-    if (res.status === 401) {
-      alert("Session expired. Please login again.");
-      localStorage.removeItem("token");
-      window.location.href = "login.html";
-      return;
-    }
-    return res.json();
-  })
-  .then(data => {
-
-    const tbody = document.getElementById('dataTableBody');
-
-    if (!data || !data.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center">No data found</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = data.map(d => `
-      <tr>
-        <td>${d.timestamp ? new Date(d.timestamp).toLocaleString() : ''}</td>
-        <td>${d.location}</td>
-        <td>${d.dataType}</td>
-        <td>${d.parameter}</td>
-        <td>${d.value}</td>
-        <td>${d.unit}</td>
-        <td>${d.description || ''}</td>
-      </tr>
-    `).join('');
-
-    renderChart(data);
-  })
-  .catch(() => {
-    document.getElementById('dataTableBody').innerHTML =
-      '<tr><td colspan="7" class="text-danger text-center">Failed to load data</td></tr>';
+  }
+  
+  document.getElementById("dataForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      submitData();
   });
-}
-
-let trendChart;
-
-function renderChart(data) {
-
-  const ctx = document.getElementById('trendChart').getContext('2d');
-
-  const sorted = data.slice().sort((a, b) =>
-    new Date(a.timestamp) - new Date(b.timestamp)
-  );
-
-  const labels = sorted.map(d =>
-    d.timestamp ? new Date(d.timestamp).toLocaleString() : ''
-  );
-
-  const values = sorted.map(d => d.value);
-
-  if (trendChart) trendChart.destroy();
-
-  trendChart = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Environmental Value',
-        data: values,
-        borderColor: '#198754',
-        backgroundColor: 'rgba(25,135,84,0.2)',
-        tension: 0.3,
-        fill: true
-      }]
-    }
-  });
-}
-
-</script>
-
-</body>
-</html>
+  
+  loadData();
+  
+  function submitData() {
+  
+      const rawTimestamp = document.getElementById("measurementDate").value;
+  
+      const data = {
+          timestamp: rawTimestamp ? new Date(rawTimestamp).toISOString() : null,
+          location: document.getElementById("locationInput").value,
+          dataType: document.getElementById("dataTypeInput").value,
+          parameter: document.getElementById("parameterInput").value,
+          value: parseFloat(document.getElementById("valueInput").value),
+          unit: document.getElementById("unitInput").value,
+          description: document.getElementById("descriptionInput").value
+      };
+  
+      fetch(window.location.origin + "/api/env-data/submit", {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(data)
+      })
+      .then(res => {
+          if (res.status === 401) {
+              alert("Session expired. Please login again.");
+              localStorage.removeItem("token");
+              window.location.href = "login.html";
+              return Promise.reject();
+          }
+  
+          if (!res.ok) {
+              return res.text().then(msg => {
+                  throw new Error(msg);
+              });
+          }
+  
+          return res.text();
+      })
+      .then(message => {
+          alert(message || "Data submitted successfully");
+          document.getElementById("dataForm").reset();
+          loadData();
+      })
+      .catch(err => {
+          console.error(err);
+          alert("Error submitting data.");
+      });
+  }
+  
+  function loadData() {
+  
+      fetch(window.location.origin + "/api/env-data/my-data", {
+          method: "GET",
+          headers: {
+              "Authorization": "Bearer " + token
+          }
+      })
+      .then(res => {
+          if (res.status === 401) {
+              alert("Session expired. Please login again.");
+              localStorage.removeItem("token");
+              window.location.href = "login.html";
+              return Promise.reject();
+          }
+  
+          if (!res.ok) {
+              throw new Error("Failed to load data");
+          }
+  
+          return res.json();
+      })
+      .then(data => {
+  
+          const tbody = document.getElementById("dataTableBody");
+  
+          if (!data || data.length === 0) {
+              tbody.innerHTML =
+                  '<tr><td colspan="7" class="text-center">No data found</td></tr>';
+              return;
+          }
+  
+          tbody.innerHTML = data.map(d => `
+              <tr>
+                  <td>${d.timestamp ? new Date(d.timestamp).toLocaleString() : ""}</td>
+                  <td>${d.location}</td>
+                  <td>${d.dataType}</td>
+                  <td>${d.parameter}</td>
+                  <td>${d.value}</td>
+                  <td>${d.unit}</td>
+                  <td>${d.description || ""}</td>
+              </tr>
+          `).join("");
+  
+          renderChart(data);
+      })
+      .catch(err => {
+          console.error(err);
+          document.getElementById("dataTableBody").innerHTML =
+              '<tr><td colspan="7" class="text-danger text-center">Failed to load data</td></tr>';
+      });
+  }
+  
+  let trendChart;
+  
+  function renderChart(data) {
+  
+      const ctx = document.getElementById("trendChart").getContext("2d");
+  
+      const sorted = data.slice().sort((a, b) =>
+          new Date(a.timestamp) - new Date(b.timestamp)
+      );
+  
+      const labels = sorted.map(d =>
+          d.timestamp ? new Date(d.timestamp).toLocaleString() : ""
+      );
+  
+      const values = sorted.map(d => d.value);
+  
+      if (trendChart) {
+          trendChart.destroy();
+      }
+  
+      trendChart = new Chart(ctx, {
+          type: "line",
+          data: {
+              labels: labels,
+              datasets: [{
+                  label: "Environmental Value",
+                  data: values,
+                  borderColor: "#198754",
+                  backgroundColor: "rgba(25,135,84,0.2)",
+                  tension: 0.3,
+                  fill: true
+              }]
+          }
+      });
+  }
+  
+  </script>

@@ -172,7 +172,7 @@ document.getElementById("registerForm").addEventListener("submit", function(e){
         password: document.getElementById("password").value
     };
 
-    fetch("http://localhost:8080/api/auth/register", {
+    fetch(window.location.origin + "/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/api/users/admin";
+const API_URL = window.location.origin + "/api/users";
 const token = localStorage.getItem("token");
 
 if (!token) {

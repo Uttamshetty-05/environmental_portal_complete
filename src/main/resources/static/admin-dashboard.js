@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/api/report";
+ const API_URL = window.location.origin + "/api/report";
 
 const token = localStorage.getItem("token");
 

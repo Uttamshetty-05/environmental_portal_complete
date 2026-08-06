@@ -165,84 +165,100 @@ Logout
 </table>
 
 </div>
-
 <script>
 
-const token=localStorage.getItem("token");
-
-if(!token){
-
-window.location.href="login.html";
-
-}
-
-loadReports();
-
-async function loadReports(){
-
-const response=await fetch("http://localhost:8080/api/report/my",{
-
-headers:{
-
-"Authorization":"Bearer "+token
-
-}
-
-});
-
-if(!response.ok){
-
-alert("Unable to load reports.");
-
-return;
-
-}
-
-const reports=await response.json();
-
-const table=document.getElementById("reportTable");
-
-table.innerHTML="";
-
-reports.forEach(report=>{
-
-table.innerHTML+=`
-
-<tr>
-
-<td>${report.id}</td>
-
-<td>${report.location}</td>
-
-<td>${report.pollutionType}</td>
-
-<td>${report.description}</td>
-
-<td class="${report.status.toLowerCase()}">
-
-${report.status}
-
-</td>
-
-<td>${report.submittedAt}</td>
-
-</tr>
-
-`;
-
-});
-
-}
-
-function logout(){
-
-localStorage.clear();
-
-window.location.href="login.html";
-
-}
-
-</script>
+    const token = localStorage.getItem("token");
+    
+    if (!token) {
+        window.location.href = "login.html";
+    }
+    
+    loadReports();
+    
+    async function loadReports() {
+    
+        try {
+    
+            const response = await fetch(window.location.origin + "/api/report/my", {
+    
+                method: "GET",
+    
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+    
+            });
+    
+            if (response.status === 401) {
+    
+                alert("Session expired. Please login again.");
+    
+                localStorage.clear();
+    
+                window.location.href = "login.html";
+    
+                return;
+    
+            }
+    
+            if (!response.ok) {
+    
+                throw new Error("Unable to load reports.");
+    
+            }
+    
+            const reports = await response.json();
+    
+            const table = document.getElementById("reportTable");
+    
+            table.innerHTML = "";
+    
+            if (reports.length === 0) {
+    
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6">No reports found.</td>
+                    </tr>
+                `;
+    
+                return;
+    
+            }
+    
+            reports.forEach(report => {
+    
+                table.innerHTML += `
+                    <tr>
+                        <td>${report.id}</td>
+                        <td>${report.location}</td>
+                        <td>${report.pollutionType}</td>
+                        <td>${report.description}</td>
+                        <td class="${report.status.toLowerCase()}">${report.status}</td>
+                        <td>${report.submittedAt}</td>
+                    </tr>
+                `;
+    
+            });
+    
+        } catch (error) {
+    
+            console.error(error);
+    
+            alert("Unable to load reports.");
+    
+        }
+    
+    }
+    
+    function logout() {
+    
+        localStorage.clear();
+    
+        window.location.href = "login.html";
+    
+    }
+    
+    </script>
 
 </body>
 </html>
