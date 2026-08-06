@@ -156,7 +156,6 @@ Register
 </form>
 
 </div>
-
 <script>
 
     document.getElementById("loginForm").addEventListener("submit", async function(e){
@@ -168,25 +167,23 @@ Register
             password: document.getElementById("password").value
         };
     
-        try{
+        try {
     
-            const response = await fetch("http://localhost:8080/api/auth/login",{
+            const response = await fetch("/api/auth/login", {
     
-                method:"POST",
+                method: "POST",
     
-                headers:{
-                    "Content-Type":"application/json"
+                headers: {
+                    "Content-Type": "application/json"
                 },
     
-                body:JSON.stringify(data)
+                body: JSON.stringify(data)
     
             });
     
-            if(!response.ok){
-    
+            if (!response.ok) {
                 alert("Invalid Email or Password");
                 return;
-    
             }
     
             const result = await response.json();
@@ -197,21 +194,13 @@ Register
             localStorage.setItem("role", result.role);
             localStorage.setItem("email", result.email);
     
-            console.log("Stored Token :", localStorage.getItem("token"));
-            console.log("Stored Role  :", localStorage.getItem("role"));
-            console.log("Stored Email :", localStorage.getItem("email"));
-    
-            if(result.role === "ROLE_ADMIN"){
-    
+            if (result.role === "ROLE_ADMIN") {
                 window.location.href = "admin-dashboard.html";
-    
-            }else{
-    
+            } else {
                 window.location.href = "dashboard.html";
-    
             }
     
-        }catch(error){
+        } catch (error) {
     
             console.error(error);
             alert("Unable to connect to the server.");
