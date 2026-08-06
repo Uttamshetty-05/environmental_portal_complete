@@ -1,4 +1,5 @@
 const API_URL = window.location.origin + "/api/users";
+
 const token = localStorage.getItem("token");
 
 if (!token) {
@@ -15,7 +16,9 @@ async function loadUsers() {
 
     try {
 
-        const response = await fetch(API_URL + "/all", {
+        const response = await fetch(API_URL + "/admin/all", {
+
+            method: "GET",
 
             headers: {
                 "Authorization": "Bearer " + token
@@ -35,9 +38,9 @@ async function loadUsers() {
 
         displayUsers(allUsers);
 
-    } catch (e) {
+    } catch (error) {
 
-        console.error(e);
+        console.error(error);
 
         alert("Unable to load users.");
 
@@ -51,33 +54,43 @@ function displayUsers(users) {
 
     tbody.innerHTML = "";
 
+    if (users.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5">No Users Found</td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
     users.forEach(user => {
 
         tbody.innerHTML += `
 
-<tr>
+        <tr>
 
-<td>${user.id}</td>
+            <td>${user.id}</td>
 
-<td>${user.username}</td>
+            <td>${user.username}</td>
 
-<td>${user.email}</td>
+            <td>${user.email}</td>
 
-<td>${user.role}</td>
+            <td>${user.role}</td>
 
-<td>
+            <td>
 
-<button onclick="deleteUser(${user.id})">
+                <button onclick="deleteUser(${user.id})">
+                    Delete
+                </button>
 
-Delete
+            </td>
 
-</button>
+        </tr>
 
-</td>
-
-</tr>
-
-`;
+        `;
 
     });
 
@@ -104,28 +117,41 @@ function searchUsers() {
 
 async function deleteUser(id) {
 
-    if (!confirm("Delete this user?"))
+    if (!confirm("Delete this user?")) {
         return;
+    }
 
-    const response = await fetch(API_URL + "/delete/" + id, {
+    try {
 
-        method: "DELETE",
+        const response = await fetch(API_URL + "/admin/delete/" + id, {
 
-        headers: {
-            "Authorization": "Bearer " + token
+            method: "DELETE",
+
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+
+        });
+
+        const message = await response.text();
+
+        if (response.ok) {
+
+            alert(message);
+
+            loadUsers();
+
+        } else {
+
+            alert(message);
+
         }
 
-    });
+    } catch (error) {
 
-    if (response.ok) {
+        console.error(error);
 
-        alert("User Deleted Successfully");
-
-        loadUsers();
-
-    } else {
-
-        alert("Delete Failed");
+        alert("Unable to delete user.");
 
     }
 
