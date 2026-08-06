@@ -13,35 +13,32 @@ public class EmailService {
 
     public void sendStatusEmail(String to, String status, String location) {
 
-        try {
+    System.out.println("EMAIL STEP 1");
 
-            System.out.println("========== EMAIL START ==========");
-            System.out.println("Sending email to: " + to);
+    SimpleMailMessage message = new SimpleMailMessage();
 
-            SimpleMailMessage message = new SimpleMailMessage();
+    message.setTo(to);
+    message.setSubject("Environmental Report Status Updated");
+    message.setText(
+            "Location: " + location + "\nStatus: " + status
+    );
 
-            message.setTo(to);
-            message.setSubject("Environmental Report Status Updated");
+    System.out.println("EMAIL STEP 2");
 
-            message.setText(
-                    "Hello,\n\n" +
-                    "Your environmental report has been updated.\n\n" +
-                    "Location : " + location + "\n" +
-                    "Status   : " + status + "\n\n" +
-                    "Thank you for helping protect our environment.\n\n" +
-                    "Environmental Portal Team"
-            );
+    try {
 
-            mailSender.send(message);
+        mailSender.send(message);
 
-            System.out.println("EMAIL SENT SUCCESSFULLY");
-            System.out.println("========== EMAIL END ==========");
+        System.out.println("EMAIL STEP 3 - SENT");
 
-        } catch (Exception e) {
+    } catch (Exception e) {
 
-            System.out.println("EMAIL ERROR");
-            e.printStackTrace();
+        System.out.println("EMAIL STEP 3 - FAILED");
+        e.printStackTrace();
 
-        }
     }
+
+    System.out.println("EMAIL STEP 4");
+
+}
 }
